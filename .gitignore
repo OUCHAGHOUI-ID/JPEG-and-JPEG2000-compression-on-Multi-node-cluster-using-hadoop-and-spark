@@ -1,0 +1,19 @@
+﻿# Temporary extracted archives
+Hadoop-job-extracted/
+mapreduce-job-extracted/
+
+# Original compressed archives
+*.rar
+
+# Java compiled files
+*.class
+
+# Python cache and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Generated outputs and logs
+*.log
+data/output/

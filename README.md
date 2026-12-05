@@ -1,89 +1,89 @@
-# Hadoop & Spark-Based Image Compression
-![image](https://github.com/user-attachments/assets/c9bc801f-28dd-4fb5-b038-a1d7871ea37b)
+# Distributed Image Compression with Hadoop and Apache Spark
 
+This project explores two approaches to distributed image compression using Big Data technologies.
 
-## 📌 Project Overview
-This project implements an image compression pipeline using **Hadoop** and **Apache Spark** in a **multi-node cluster** environment. The goal is to explore how Big Data technologies can be leveraged for efficient, distributed image compression using **JPEG2000 (Spark)** and **JPEG (MapReduce)**.
-- find the execution videos for both jobs on the playlist : https://youtube.com/playlist?list=PLBJKqLIo6Tc9O80NMt_BO0LDYmf-k-c_T&si=k80_PjS8aWqYvVbb
+- **Apache Spark (PySpark):** JPEG2000 compression using Pillow.
+- **Hadoop MapReduce (Java):** JPEG compression using Java ImageIO.
 
-## 🎯 Objectives
-- **Deploy a Multi-Node Hadoop Cluster**: Setup and configure Hadoop & Spark for distributed processing.
-- **Implement Image Compression Algorithms**: Use **JPEG2000** (Spark) and **JPEG** (Hadoop MapReduce).
-- **Compare Performance**: Analyze speed, scalability, and efficiency of **Hadoop vs. Spark** for image processing.
+## Project Structure
 
-## 🛠 Technologies Used
-- **Hadoop** (HDFS, MapReduce)
-- **Apache Spark** (RDDs, PySpark)
-- **Java & Python**
-- **VMware Workstation** (Multi-Node Setup)
-- **Ubuntu 20.04**
-- **OpenCV & Pillow** (Image Processing)
+- `src/spark/`: PySpark compression script.
+- `src/mapreduce/`: Java MapReduce source files and supplied JAR.
+- `data/input/`: sample input images.
+- `docs/`: original project report and presentation.
 
-## ⚙️ System Setup
-### **1. Hadoop Multi-Node Cluster Setup**
-- Install Java 8, Hadoop 3.3.6, and configure SSH.
-- Setup HDFS, MapReduce, and YARN.
-- Configure master and worker nodes.
+## Technologies
 
-### **2. Spark Configuration**
-- Install and configure Apache Spark 3.4.4.
-- Update `spark-env.sh` and distribute configs to worker nodes.
+- Apache Hadoop (HDFS, YARN, MapReduce)
+- Apache Spark and PySpark
+- Java and Python
+- Pillow and Java ImageIO
+- JPEG and JPEG2000
 
-### **3. HDFS Storage & Image Upload**
-- Store raw images in HDFS (`/user/hadoop/input_images`).
-- Processed images are stored in `/user/hadoop/compressed_images`.
+## Spark Pipeline
 
-## 🔥 Implementation Approaches
-### **1️⃣ Spark-Based JPEG2000 Compression**
-- Uses PySpark for parallel processing.
-- Reads images from HDFS, compresses using `JPEG2000`, and stores back in HDFS.
+The Spark script reads images from HDFS, compresses them into JPEG2000 format, and writes the results to:
 
-### **2️⃣ Hadoop MapReduce-Based JPEG Compression**
-- Uses custom **Java MapReduce** implementation.
-- Processes images in parallel using WholeFileInputFormat.
+`/user/hadoop/compressed_images`
 
-## 🚀 Running the Project
-### **1. Start Hadoop & Spark Services**
+Input directory:
+
+`/user/hadoop/input_images`
+
+**Limitation:** The current implementation collects processed image data on the Spark driver before writing it to HDFS. This can cause memory issues with large datasets.
+
+## Hadoop MapReduce Pipeline
+
+The Java implementation reads each image as a complete file using a custom `WholeFileInputFormat`, processes it in a mapper, and applies JPEG compression with a quality setting of 50%.
+
+## Requirements
+
+The original documentation describes this environment:
+
+- Ubuntu 20.04
+- Java 8
+- Hadoop 3.3.6
+- Apache Spark 3.4.4
+- PySpark
+- Pillow with JPEG2000 support
+
+The environment and execution instructions have not yet been validated on this machine.
+
+## Example Commands (Linux Cluster)
+
 ```bash
 start-dfs.sh
 start-yarn.sh
-$SPARK_HOME/sbin/start-master.sh
-$SPARK_HOME/sbin/start-workers.sh
-```
 
-### **2. Upload Images to HDFS**
-```bash
 hdfs dfs -mkdir -p /user/hadoop/input_images
-hdfs dfs -put ~/Desktop/Hadoop-job/images/* /user/hadoop/input_images
+hdfs dfs -put data/input/*.jpg /user/hadoop/input_images/
+
+spark-submit --master yarn --deploy-mode cluster src/spark/jpeg2000_compression.py
+
+hadoop jar src/mapreduce/imagecompressor.jar ImageCompressor /user/hadoop/input_images /user/hadoop/mapreduce_output
 ```
 
-### **3. Submit Spark Job for JPEG2000 Compression**
-```bash
-spark-submit --master yarn --deploy-mode cluster Desktop/Hadoop-job/jpeg2000_compression.py
-```
+These commands are intended for a configured Linux Hadoop/Spark cluster, not Windows PowerShell.
 
-### **4. Run MapReduce Job for JPEG Compression**
-```bash
-hadoop jar imagecompressor.jar ImageCompressor /user/hadoop/input_images /user/hadoop/compressed_images
-```
+## Performance Comparison
 
-### **5. Retrieve Results from HDFS**
-```bash
-hdfs dfs -get /user/hadoop/compressed_images ~/Desktop/Hadoop-job/compressed
-```
+No reproducible benchmark results are currently provided. A fair comparison requires testing both pipelines with the same input data and cluster conditions.
 
-## 📊 Performance Comparison
-| Approach   | Compression Type | Execution Speed | Scalability |
-|------------|----------------|----------------|-------------|
-| **Spark** | JPEG2000 | 🚀 Faster (In-Memory) | ✅ High |
-| **MapReduce** | JPEG | 🐢 Slower (Disk-Based) | ✅ High |
+## Original Authors and Attribution
 
-## 📝 Conclusion
-Both **Hadoop MapReduce** and **Spark** offer efficient distributed image compression, but **Spark** significantly improves processing speed due to in-memory execution. **Hadoop MapReduce**, while slower, remains a stable choice for batch processing in constrained environments.
+Based on the original academic project by:
 
-## 👥 Contributors
-- **Abdelatif Mekri**
-- **Halima Nfidsa**
-- [**Imad Eddine Boukader**](https://github.com/ispollin)
-- **Nahla Yasmine Mihoubi**
+- Abdelatif Mekri
+- Halima Nfidsa
+- Imad Eddine Boukader — https://github.com/ispollin
+- Nahla Yasmine Mihoubi
 
+**Original repository:**
+
+https://github.com/elaaatif/JPEG-and-JPEG2000-compression-on-Multi-node-cluster-using-hadoop-and-spark
+
+**Project demonstration videos:**
+
+https://youtube.com/playlist?list=PLBJKqLIo6Tc9O80NMt_BO0LDYmf-k-c_T
+
+This repository is based on the credited original work. The original authors retain credit for their contributions. No new license is granted here. Please check the original repository's licensing terms and obtain permission where required before redistributing its code or other materials.
