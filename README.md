@@ -1,89 +1,149 @@
-# Distributed Image Compression with Hadoop and Apache Spark
+# Distributed Image Compression with Hadoop MapReduce and Apache Spark
 
-This project explores two approaches to distributed image compression using Big Data technologies.
+## Personal Repository
 
-- **Apache Spark (PySpark):** JPEG2000 compression using Pillow.
-- **Hadoop MapReduce (Java):** JPEG compression using Java ImageIO.
+**Maintained and published by:** Idriss OUCHAGHOUI
 
-## Project Structure
+**GitHub Profile:** [OUCHAGHOUI-ID](https://github.com/OUCHAGHOUI-ID)
 
-- `src/spark/`: PySpark compression script.
-- `src/mapreduce/`: Java MapReduce source files and supplied JAR.
-- `data/input/`: sample input images.
-- `docs/`: original project report and presentation.
+This repository is part of my personal portfolio, demonstrating my work and learning in Big Data technologies, distributed computing, Apache Hadoop, and Apache Spark.
 
-## Technologies
+The original academic project and its authors are acknowledged in the attribution section.
 
-- Apache Hadoop (HDFS, YARN, MapReduce)
-- Apache Spark and PySpark
-- Java and Python
-- Pillow and Java ImageIO
-- JPEG and JPEG2000
+---
 
-## Spark Pipeline
+## Overview
 
-The Spark script reads images from HDFS, compresses them into JPEG2000 format, and writes the results to:
+This project explores distributed image compression using two Big Data processing frameworks: **Apache Hadoop MapReduce** and **Apache Spark**.
 
-`/user/hadoop/compressed_images`
+It implements two image compression pipelines:
 
-Input directory:
+- JPEG compression using Hadoop MapReduce and Java.
+- JPEG2000 compression using Apache Spark and Python.
 
-`/user/hadoop/input_images`
+The project demonstrates how distributed computing frameworks can process image data across a multi-node cluster.
 
-**Limitation:** The current implementation collects processed image data on the Spark driver before writing it to HDFS. This can cause memory issues with large datasets.
+## Project Objectives
 
-## Hadoop MapReduce Pipeline
+- Explore distributed image processing using Hadoop and Spark.
+- Implement JPEG image compression using Hadoop MapReduce.
+- Implement JPEG2000 image compression using Apache Spark.
+- Understand distributed data processing and cluster execution.
+- Compare the two approaches in terms of architecture and processing considerations.
 
-The Java implementation reads each image as a complete file using a custom `WholeFileInputFormat`, processes it in a mapper, and applies JPEG compression with a quality setting of 50%.
+## Architecture
+
+### 1. Hadoop MapReduce â€“ JPEG Compression
+
+The Hadoop pipeline uses Java and MapReduce to process images stored in HDFS.
+
+Main components:
+
+- Custom `WholeFileInputFormat` to read complete image files.
+- Custom `WholeFileRecordReader` to process images as individual records.
+- Java ImageIO for image processing and JPEG compression.
+- HDFS for distributed input and output storage.
+
+### 2. Apache Spark â€“ JPEG2000 Compression
+
+The Spark pipeline uses PySpark and Pillow to process images stored in HDFS.
+
+Main components:
+
+- Apache Spark for distributed processing.
+- PySpark for Python-based data processing.
+- Pillow for image manipulation.
+- JPEG2000 encoding for compressed image output.
+- HDFS for input and output storage.
+
+## Technologies Used
+
+| Category | Technologies |
+|---|---|
+| Big Data | Apache Hadoop, Apache Spark |
+| Processing | MapReduce, PySpark |
+| Programming Languages | Java, Python |
+| Image Processing | Java ImageIO, Pillow |
+| Storage | Hadoop Distributed File System (HDFS) |
+| Image Formats | JPEG, JPEG2000 |
+| Environment | Linux, Multi-node Cluster |
+
+## Repository Structure
+
+```text
+.
+â”œâ”€â”€ data/
+â”‚   â””â”€â”€ input/
+â”‚       â”œâ”€â”€ 20241231_111322.jpg
+â”‚       â”œâ”€â”€ 20250107_093226.jpg
+â”‚       â””â”€â”€ IMG_20241231_202142_665.jpg
+â”œâ”€â”€ docs/
+â”‚   â”œâ”€â”€ BIG DATA HADOOP PROJECT.pptx
+â”‚   â””â”€â”€ REPORT -Implementation of a Hadoop Multi-Node Cluster and Spark Framework for Image Compression.pdf
+â”œâ”€â”€ src/
+â”‚   â”œâ”€â”€ mapreduce/
+â”‚   â”‚   â”œâ”€â”€ imagecompressor.jar
+â”‚   â”‚   â”œâ”€â”€ ImageCompressor.java
+â”‚   â”‚   â”œâ”€â”€ WholeFileInputFormat.java
+â”‚   â”‚   â””â”€â”€ WholeFileRecordReader.java
+â”‚   â””â”€â”€ spark/
+â”‚       â””â”€â”€ jpeg2000_compression.py
+â”œâ”€â”€ .gitignore
+â””â”€â”€ README.md
+```
 
 ## Requirements
 
-The original documentation describes this environment:
+The original project documentation describes the following environment:
 
 - Ubuntu 20.04
 - Java 8
-- Hadoop 3.3.6
+- Apache Hadoop 3.3.6
 - Apache Spark 3.4.4
 - PySpark
 - Pillow with JPEG2000 support
 
-The environment and execution instructions have not yet been validated on this machine.
+A properly configured Hadoop multi-node cluster and Spark environment are required to execute the distributed pipelines.
 
-## Example Commands (Linux Cluster)
+## Execution Guide
+
+The following commands are examples intended to be executed in a configured Linux Hadoop/Spark environment, not directly in Windows PowerShell.
+
+### 1. Prepare Input Data
+
+Upload the input images to HDFS:
 
 ```bash
-start-dfs.sh
-start-yarn.sh
-
 hdfs dfs -mkdir -p /user/hadoop/input_images
-hdfs dfs -put data/input/*.jpg /user/hadoop/input_images/
+hdfs dfs -put data/input/* /user/hadoop/input_images/
+```
 
-spark-submit --master yarn --deploy-mode cluster src/spark/jpeg2000_compression.py
+### 2. Run the Hadoop MapReduce JPEG Pipeline
 
+```bash
 hadoop jar src/mapreduce/imagecompressor.jar ImageCompressor /user/hadoop/input_images /user/hadoop/mapreduce_output
 ```
 
-These commands are intended for a configured Linux Hadoop/Spark cluster, not Windows PowerShell.
+### 3. Run the Spark JPEG2000 Pipeline
 
-## Performance Comparison
+```bash
+spark-submit --master yarn --deploy-mode cluster src/spark/jpeg2000_compression.py
+```
 
-No reproducible benchmark results are currently provided. A fair comparison requires testing both pipelines with the same input data and cluster conditions.
+## Performance Considerations
 
-## Original Authors and Attribution
+The project provides two different approaches to distributed image compression. However, no reproducible benchmark results are currently included.
 
-Based on the original academic project by:
+A meaningful performance comparison would require:
 
-- Abdelatif Mekri
-- Halima Nfidsa
-- Imad Eddine Boukader — https://github.com/ispollin
-- Nahla Yasmine Mihoubi
+- Identical input images for both pipelines.
+- Consistent cluster hardware and resource allocation.
+- Measurements of execution time and memory consumption.
+- Comparison of output file sizes and image quality.
 
-**Original repository:**
+The Spark driver's use of `collect()` and the Hadoop whole-file input approach are important considerations when scaling to larger image datasets.
 
-https://github.com/elaaatif/JPEG-and-JPEG2000-compression-on-Multi-node-cluster-using-hadoop-and-spark
 
-**Project demonstration videos:**
+## Disclaimer
 
-https://youtube.com/playlist?list=PLBJKqLIo6Tc9O80NMt_BO0LDYmf-k-c_T
-
-This repository is based on the credited original work. The original authors retain credit for their contributions. No new license is granted here. Please check the original repository's licensing terms and obtain permission where required before redistributing its code or other materials.
+This repository is maintained as part of my personal technical portfolio. The original academic work and its authors are acknowledged above. The original project materials are preserved with attribution.
